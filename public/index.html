@@ -1,0 +1,465 @@
+<!-- 
+  This is the LOGIN and SIGNUP page.
+  It contains TWO forms — only one is visible at a time.
+  The user clicks tabs to switch between Login and Signup.
+-->
+
+<!-- DOCTYPE tells the browser this is an HTML5 document -->
+<!DOCTYPE html>
+
+<!-- "en" means the page content is in English -->
+<html lang="en">
+
+<!-- 
+  <head> contains metadata — information ABOUT the page.
+  Nothing inside <head> is visible on the page itself.
+-->
+<head>
+  <!-- charset="UTF-8" allows the page to display all characters 
+       (emojis, accented letters, symbols, etc.) -->
+  <meta charset="UTF-8" />
+
+  <!-- This meta tag makes the page responsive (look good on phones).
+       Without it, the page would appear zoomed out on mobile devices.
+       "width=device-width" = make the page width match the phone's screen width
+       "initial-scale=1.0" = don't zoom in or out by default -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <!-- The title shown in the browser tab -->
+  <title>Login / Signup</title>
+
+  <!-- CSS styles go inside <style> tags -->
+  <style>
+    /* ── RESET & BASE STYLES ── */
+
+    /* The "*" selector means "ALL elements on the page" */
+    /* This removes default spacing that browsers add to elements */
+    * {
+      margin: 0;        /* Remove outer spacing */
+      padding: 0;       /* Remove inner spacing */
+      box-sizing: border-box;
+      /* box-sizing: border-box means:
+         When you set width: 360px, the element is EXACTLY 360px wide,
+         including padding and border.
+         Without this, padding and border would INCREASE the total width,
+         making layouts unpredictable. */
+    }
+
+    /* Styles for the <body> — the entire visible page */
+    body {
+      font-family: Arial, sans-serif;  /* Use Arial font (clean and simple) */
+      background: #0f0f0f;             /* Very dark gray background */
+      color: #fff;                     /* White text by default */
+      display: flex;                   /* Enable flexbox layout */
+      justify-content: center;         /* Center content horizontally */
+      align-items: center;             /* Center content vertically */
+      min-height: 100vh;               /* Make body at least full screen height */
+      /* vh = "viewport height". 100vh = 100% of the browser window height */
+      /* "min-height" instead of "height" means it can grow if content is taller */
+    }
+
+    /* ── THE CARD (the white-bordered box in the center) ── */
+    .card {
+      background: #1a1a1a;       /* Slightly lighter dark background */
+      padding: 40px;             /* 40px of inner spacing on all sides */
+      border-radius: 12px;       /* Rounded corners (12px radius) */
+      width: 360px;              /* Fixed width of 360px */
+      border: 1px solid #333;    /* Subtle gray border around the card */
+    }
+
+    /* ── TAB BUTTONS (Login | Signup at the top) ── */
+
+    /* The container holding both tab buttons */
+    .tabs {
+      display: flex;        /* Place buttons side by side (horizontal) */
+      margin-bottom: 30px;  /* Space between tabs and the form below */
+    }
+
+    /* Each individual tab button */
+    .tabs button {
+      flex: 1;              /* Each button takes up equal width (50% each) */
+      padding: 10px;        /* Inner spacing */
+      background: none;     /* Transparent background */
+      border: none;         /* Remove default button border */
+      color: #666;          /* Gray text (inactive state) */
+      font-size: 16px;      /* Text size */
+      cursor: pointer;      /* Show hand cursor on hover */
+      border-bottom: 2px solid #333;  /* Gray underline */
+      transition: 0.3s;     /* Smooth animation when styles change */
+    }
+
+    /* The ACTIVE tab button (the one currently selected) */
+    .tabs button.active {
+      color: #fff;                     /* White text (stands out) */
+      border-bottom-color: #4f8cff;    /* Blue underline (highlights active tab) */
+    }
+
+    /* ── FORM STYLES ── */
+
+    /* By default, forms are hidden */
+    .form {
+      display: none;   /* This hides the form completely */
+    }
+
+    /* The form with class "active" is visible */
+    .form.active {
+      display: block;  /* This shows the form */
+    }
+    /* So at any time:
+       - Login form has class "form active" → visible
+       - Signup form has class "form" → hidden
+       OR vice versa. The switchTab() function toggles these. */
+
+    /* Labels above input fields ("Email", "Password") */
+    label {
+      display: block;       /* Makes label take full width (goes on its own line) */
+      margin-bottom: 6px;   /* Small gap between label and input below it */
+      font-size: 14px;      /* Slightly smaller text */
+      color: #aaa;          /* Light gray color */
+    }
+
+    /* Input fields (text boxes where user types) */
+    input {
+      width: 100%;          /* Take up full width of the card */
+      padding: 12px;        /* Inner spacing so text doesn't touch edges */
+      margin-bottom: 20px;  /* Space between this input and the next element */
+      border: 1px solid #333; /* Subtle gray border */
+      border-radius: 8px;    /* Rounded corners */
+      background: #111;      /* Very dark background for the input */
+      color: #fff;           /* White text inside the input */
+      font-size: 14px;       /* Text size */
+      outline: none;         /* Remove the default blue outline when focused */
+    }
+
+    /* When the user clicks/focuses on an input field */
+    input:focus {
+      border-color: #4f8cff;  /* Change border to blue to show it's selected */
+    }
+
+    /* Submit buttons ("Login" and "Create Account") */
+    button[type="submit"] {
+      /* This selector targets ONLY buttons with type="submit"
+         It does NOT affect the tab buttons */
+      width: 100%;           /* Full width */
+      padding: 12px;         /* Inner spacing */
+      background: #4f8cff;   /* Blue background */
+      color: #fff;           /* White text */
+      border: none;          /* No border */
+      border-radius: 8px;    /* Rounded corners */
+      font-size: 16px;       /* Text size */
+      cursor: pointer;       /* Hand cursor on hover */
+    }
+
+    /* When hovering over the submit button */
+    button[type="submit"]:hover {
+      background: #3a6fd8;   /* Slightly darker blue on hover */
+    }
+
+    /* ── MESSAGE BOX (shows success/error messages) ── */
+    .msg {
+      margin-top: 16px;    /* Space above the message */
+      padding: 10px;       /* Inner spacing */
+      border-radius: 6px;  /* Rounded corners */
+      text-align: center;  /* Center the text */
+      font-size: 14px;     /* Text size */
+      display: none;       /* Hidden by default — shown via JavaScript */
+    }
+
+    /* Error message styling (red theme) */
+    .msg.error {
+      background: #ff4f4f22;  /* Very transparent red background */
+      /* The "22" at the end = 13% opacity in hex */
+      color: #ff6b6b;         /* Light red text */
+      display: block;         /* Override display:none → make it visible */
+    }
+
+    /* Success message styling (green theme) */
+    .msg.success {
+      background: #4fff4f22;  /* Very transparent green background */
+      color: #6bff6b;         /* Light green text */
+      display: block;         /* Make it visible */
+    }
+  </style>
+</head>
+
+<!-- 
+  <body> contains everything VISIBLE on the page.
+-->
+<body>
+
+<!-- The main card container that holds everything -->
+<div class="card">
+
+  <!-- ── TAB BUTTONS ── -->
+  <!-- These let the user switch between Login and Signup forms -->
+  <div class="tabs">
+    <!-- 
+      onclick="switchTab('login')" means:
+      When this button is clicked, call the JavaScript function switchTab('login')
+      
+      class="active" means this button starts as the active/selected tab
+    -->
+    <button class="active" onclick="switchTab('login')">Login</button>
+
+    <!-- This tab starts without "active" class (not selected by default) -->
+    <button onclick="switchTab('signup')">Signup</button>
+  </div>
+
+  <!-- ── LOGIN FORM ── -->
+  <!-- 
+    onsubmit="handleLogin(event)" means:
+    When the form is submitted (user clicks Login button or presses Enter),
+    call the JavaScript function handleLogin() and pass the form event to it.
+    
+    class="form active" means this form is VISIBLE by default.
+    
+    id="loginForm" lets us target this form with JavaScript using
+    document.getElementById("loginForm")
+  -->
+  <form class="form active" id="loginForm" onsubmit="handleLogin(event)">
+
+    <!-- Label for the email input -->
+    <label>Email</label>
+
+    <!-- 
+      type="email" → browser validates that it looks like an email (has @)
+      id="loginEmail" → lets JavaScript access this input's value
+      placeholder="you@example.com" → gray hint text shown when empty
+      required → form won't submit if this field is empty
+    -->
+    <input type="email" id="loginEmail" placeholder="you@example.com" required />
+
+    <!-- Label for the password input -->
+    <label>Password</label>
+
+    <!-- 
+      type="password" → shows dots (••••) instead of actual characters
+      id="loginPass" → lets JavaScript access this input's value
+      required → form won't submit if this field is empty
+    -->
+    <input type="password" id="loginPass" placeholder="•••���••••" required />
+
+    <!-- 
+      type="submit" → clicking this button submits the form
+      which triggers the onsubmit="handleLogin(event)" above
+    -->
+    <button type="submit">Login</button>
+
+    <!-- 
+      This div will show success/error messages after login attempt.
+      It starts invisible (class="msg" → display: none).
+      JavaScript will add "error" or "success" class to make it visible.
+    -->
+    <div class="msg" id="loginMsg"></div>
+  </form>
+
+  <!-- ── SIGNUP FORM ── -->
+  <!-- 
+    class="form" (WITHOUT "active") → this form is HIDDEN by default.
+    The user must click the "Signup" tab to see it.
+  -->
+  <form class="form" id="signupForm" onsubmit="handleSignup(event)">
+
+    <label>Email</label>
+    <input type="email" id="signupEmail" placeholder="you@example.com" required />
+
+    <label>Password</label>
+    <!-- 
+      minlength="6" → browser won't submit if password is less than 6 characters.
+      This is CLIENT-SIDE validation (we should also validate on the server).
+    -->
+    <input type="password" id="signupPass" placeholder="Min 6 characters" minlength="6" required />
+
+    <button type="submit">Create Account</button>
+
+    <div class="msg" id="signupMsg"></div>
+  </form>
+
+</div>
+<!-- End of .card -->
+
+
+<!-- 
+  <script> contains all our JavaScript code.
+  This code runs in the BROWSER (not on the server).
+  It handles:
+    1. Switching between login/signup tabs
+    2. Sending form data to the server
+    3. Displaying success/error messages
+-->
+<script>
+
+  // ─────────────────────────────────────────────
+  // FUNCTION: switchTab
+  // PURPOSE: Show one form and hide the other
+  // CALLED BY: clicking the "Login" or "Signup" tab buttons
+  // ─────────────────────────────────────────────
+  function switchTab(tab) {
+    // tab parameter is either "login" or "signup"
+
+    // Toggle the "active" class on the login form.
+    // classList.toggle("active", condition):
+    //   If condition is true  → ADD the "active" class
+    //   If condition is false → REMOVE the "active" class
+    //
+    // When tab === "login":
+    //   loginForm gets "active" (visible), signupForm loses "active" (hidden)
+    // When tab === "signup":
+    //   loginForm loses "active" (hidden), signupForm gets "active" (visible)
+    document.getElementById("loginForm").classList.toggle("active", tab === "login");
+    document.getElementById("signupForm").classList.toggle("active", tab === "signup");
+
+    // Also toggle the "active" class on the tab buttons
+    // to change their visual appearance (white text + blue underline)
+    const btns = document.querySelectorAll(".tabs button");
+    // querySelectorAll returns a NodeList of all matching elements
+    // btns[0] = Login button (first button in .tabs)
+    // btns[1] = Signup button (second button in .tabs)
+    btns[0].classList.toggle("active", tab === "login");
+    btns[1].classList.toggle("active", tab === "signup");
+  }
+
+
+  // ─────────────────────────────────────────────
+  // FUNCTION: showMsg
+  // PURPOSE: Display a success or error message in the form
+  // PARAMS:
+  //   elementId → the id of the message div ("loginMsg" or "signupMsg")
+  //   text      → the message to display ("Login successful!" etc.)
+  //   type      → "error" or "success" (determines red or green styling)
+  // ─────────────────────────────────────────────
+  function showMsg(elementId, text, type) {
+    // Get the message div element
+    const el = document.getElementById(elementId);
+
+    // Set the text content of the message div
+    el.textContent = text;
+
+    // Set the class to "msg error" or "msg success"
+    // This triggers the CSS rules:
+    //   .msg.error   → red background, red text, display: block (visible)
+    //   .msg.success → green background, green text, display: block (visible)
+    el.className = "msg " + type;
+  }
+
+
+  // ─────────────────────────────────────────────
+  // FUNCTION: handleSignup
+  // PURPOSE: Send signup data to the server
+  // CALLED BY: submitting the signup form
+  // ─────────────────────────────────────────────
+  async function handleSignup(e) {
+    // "async" because we use "await" inside (waiting for server response)
+
+    // e = the form submit event
+    // e.preventDefault() STOPS the form from doing its default behavior.
+    // Default behavior: reload the entire page and append data to the URL.
+    // We DON'T want that. We want to send data using JavaScript (fetch) instead.
+    e.preventDefault();
+
+    // Get the values the user typed into the input fields.
+    // .value gets the current text inside the input.
+    const email = document.getElementById("signupEmail").value;
+    const password = document.getElementById("signupPass").value;
+
+    // ── SEND DATA TO THE SERVER ──
+    //
+    // fetch() sends an HTTP request from the browser to the server.
+    // It's how the frontend "talks" to the backend.
+    //
+    // fetch("/signup", { ... }) sends a request to:
+    //   http://localhost:3000/signup (same server that served this HTML page)
+    //
+    // "await" pauses here until the server responds.
+    const response = await fetch("/signup", {
+
+      // method: "POST" — we're SENDING data to the server.
+      // (GET is for requesting data, POST is for sending data)
+      method: "POST",
+
+      // headers tell the server what format the data is in.
+      // "Content-Type": "application/json" means:
+      //   "Hey server, the data I'm sending is in JSON format"
+      // Without this, the server's express.json() middleware
+      // wouldn't know how to parse the data.
+      headers: { "Content-Type": "application/json" },
+
+      // body contains the actual data we're sending.
+      // JSON.stringify() converts a JavaScript object to a JSON string:
+      //   { email: "a@b.com", password: "hello123" }
+      //   becomes
+      //   '{"email":"a@b.com","password":"hello123"}'
+      //
+      // We MUST convert to string because HTTP only sends text, not objects.
+      body: JSON.stringify({ email, password }),
+    });
+
+    // ── READ THE SERVER'S RESPONSE ──
+    //
+    // response.json() reads the response body and parses it from JSON to object.
+    // The server sent something like: { "message": "User created!" }
+    // or: { "error": "Email already registered" }
+    // After this line, "data" is a regular JavaScript object.
+    const data = await response.json();
+
+    // ── CHECK IF IT WAS SUCCESSFUL ──
+    //
+    // response.ok is true if the status code is 200-299 (success).
+    // response.ok is false if the status code is 400, 401, 500, etc. (error).
+    if (response.ok) {
+      // Show green success message
+      showMsg("signupMsg", "Account created! You can login now.", "success");
+    } else {
+      // Show red error message with the error text from the server
+      showMsg("signupMsg", data.error, "error");
+    }
+  }
+
+
+  // ─────────────────────────────────────────────
+  // FUNCTION: handleLogin
+  // PURPOSE: Send login data to the server, get token, redirect
+  // CALLED BY: submitting the login form
+  // ─────────────────────────────────────────────
+  async function handleLogin(e) {
+    // Stop form from reloading the page
+    e.preventDefault();
+
+    // Get the values from the login form inputs
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPass").value;
+
+    // Send POST request to /login endpoint on our server
+    const response = await fetch("/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    // IMPORTANT: When the server responds with res.cookie("token", ...),
+    // the browser AUTOMATICALLY stores that cookie.
+    // We don't need to do anything special — it just happens.
+
+    // Parse the JSON response
+    const data = await response.json();
+
+    if (response.ok) {
+      // Login successful! Show green message.
+      showMsg("loginMsg", "Login successful! Redirecting...", "success");
+
+      // Redirect to the dashboard page after 1 second (1000 milliseconds).
+      // setTimeout(function, delay) runs the function after a delay.
+      // We add a delay so the user can see the "Login successful!" message.
+      //
+      // window.location.href = "/dashboard.html" changes the page URL,
+      // which makes the browser navigate to dashboard.html.
+      setTimeout(() => (window.location.href = "/dashboard.html"), 1000);
+    } else {
+      // Login failed — show the error from the server
+      showMsg("loginMsg", data.error, "error");
+    }
+  }
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+# This file tells Git to IGNORE these files/folders
+# They will NOT be uploaded to GitHub
+
+# node_modules is huge (thousands of files)
+# Render will install them automatically using package.json
+node_modules
+
+# .env contains secrets (DB password, JWT secret)
+# NEVER upload this to GitHub — anyone can see it
+.env

@@ -1,0 +1,194 @@
+<!-- 
+  This is the DASHBOARD page — shown AFTER successful login.
+  It checks if the user is logged in (has a valid token).
+  If not logged in → redirects back to the login page.
+  If logged in → shows the user's info and a logout button.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+  <style>
+    /* Same reset as index.html — remove default margins/padding */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Center the card on the page — same technique as index.html */
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* The main card container */
+    .card {
+      background: #1a1a1a;
+      padding: 40px;
+      border-radius: 12px;
+      width: 420px;            /* Slightly wider than login card */
+      text-align: center;      /* Center all text and inline elements */
+      border: 1px solid #333;
+    }
+
+    /* The "🎉 Dashboard" heading */
+    h1 {
+      margin-bottom: 10px;    /* Space below the heading */
+    }
+
+    /* The box that shows user info (email, ID, join date) */
+    #userInfo {
+      margin: 20px 0;         /* 20px above and below */
+      padding: 16px;          /* Inner spacing */
+      background: #111;       /* Dark background */
+      border-radius: 8px;     /* Rounded corners */
+      font-size: 14px;        /* Text size */
+      color: #aaa;            /* Gray text */
+      word-break: break-all;  /* If text is too long (like a MongoDB ID), 
+                                 break it to the next line instead of 
+                                 overflowing outside the box */
+    }
+
+    /* The red Logout button */
+    button {
+      padding: 12px 30px;     /* 12px top/bottom, 30px left/right */
+      background: #ff4f4f;    /* Red background */
+      color: #fff;            /* White text */
+      border: none;           /* No border */
+      border-radius: 8px;     /* Rounded corners */
+      font-size: 16px;        /* Text size */
+      cursor: pointer;        /* Hand cursor on hover */
+    }
+
+    /* Darker red on hover */
+    button:hover {
+      background: #cc3333;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <!-- Page heading with emoji -->
+  <h1>🎉 Dashboard</h1>
+
+  <!-- Simple text below heading -->
+  <p>You are logged in!</p>
+
+  <!-- 
+    This div will show user information.
+    It starts with "Loading..." text.
+    JavaScript will replace this with actual user data.
+  -->
+  <div id="userInfo">Loading...</div>
+
+  <!-- 
+    Logout button.
+    onclick="handleLogout()" → when clicked, calls the handleLogout function.
+  -->
+  <button onclick="handleLogout()">Logout</button>
+</div>
+
+<script>
+
+  // ─────────────────────────────────────────────
+  // FUNCTION: loadDashboard
+  // PURPOSE: Check if user is logged in and load their data
+  // CALLED: Automatically when the page loads (see bottom)
+  // ─────────────────────────────────────────────
+  async function loadDashboard() {
+
+    // Send a GET request to the /dashboard API endpoint.
+    //
+    // Notice: we DON'T manually attach the token!
+    // The browser AUTOMATICALLY sends the "token" cookie
+    // with every request to the same server.
+    // This is why cookies are convenient — you don't have to
+    // manage the token yourself.
+    //
+    // The server will:
+    //   1. Read the token from the cookie
+    //   2. Verify it's valid
+    //   3. Look up the user in the database
+    //   4. Send back the user data
+    const response = await fetch("/dashboard");
+
+    // Check if the request was successful.
+    // If NOT ok (status 401), it means the user is not logged in
+    // (no token cookie, or the token is invalid/expired).
+    if (!response.ok) {
+      // Redirect back to the login page.
+      // The user needs to login first before they can see the dashboard.
+      window.location.href = "/index.html";
+      // "return" stops the function here — no need to continue.
+      return;
+    }
+
+    // If we reach here, the user IS logged in.
+    // Parse the JSON response from the server.
+    // data = {
+    //   message: "Welcome to dashboard!",
+    //   user: { _id: "507f...", email: "a@b.com", createdAt: "2024-..." }
+    // }
+    const data = await response.json();
+
+    // Display the user information in the #userInfo div.
+    //
+    // .innerHTML lets us insert HTML (not just text).
+    // We use it here so we can add <strong> tags and <br/> line breaks.
+    //
+    // Template literal (backtick strings) let us embed variables with ${...}
+    //
+    // data.user.email    → "a@b.com"
+    // data.user._id      → "507f1f77bcf86cd799439011" (MongoDB unique ID)
+    // data.user.createdAt → "2024-01-15T10:30:00.000Z" (ISO date string)
+    //
+    // new Date(data.user.createdAt).toLocaleDateString()
+    //   → Converts the ISO date string to a human-readable format
+    //   → Example: "1/15/2024" (depends on your locale/region)
+    document.getElementById("userInfo").innerHTML =
+      `<strong>Email:</strong> ${data.user.email}<br/>
+       <strong>User ID:</strong> ${data.user._id}<br/>
+       <strong>Joined:</strong> ${new Date(data.user.createdAt).toLocaleDateString()}`;
+  }
+
+  // Call loadDashboard() immediately when this script runs.
+  // This means: as soon as the page loads, check if the user is logged in.
+  // If not → redirect to login.
+  // If yes → show their info.
+  loadDashboard();
+
+
+  // ─────────────────────────────────────────────
+  // FUNCTION: handleLogout
+  // PURPOSE: Log the user out (delete their token)
+  // CALLED BY: clicking the "Logout" button
+  // ─────────────────────────────────────────────
+  async function handleLogout() {
+
+    // Send a POST request to /logout.
+    // The server will run: res.clearCookie("token")
+    // which tells the browser to DELETE the "token" cookie.
+    //
+    // After this, the user no longer has a token,
+    // so they can't access /dashboard anymore.
+    await fetch("/logout", { method: "POST" });
+
+    // Redirect to the login page.
+    // window.location.href changes the URL → navigates to that page.
+    window.location.href = "/index.html";
+  }
+
+</script>
+
+</body>
+</html>
